@@ -4,28 +4,21 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-//状态类型
+
 #include "StateType.h"
 #include "Interface/GetHitInterface.h"
-#include "Tianji.generated.h"
-//定义委托
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnOpenMenuRequest);
 
-//移动
-class UInputMappingContext;
+#include "Tianji.generated.h"
+
 class UInputAction;
 struct FInputActionValue;
-//人物旋转
 class UCharacterMovementComponent;
-//第三人称视角
 class USpringArmComponent;
 class UCameraComponent;
-//武器
 class AWeapon;
-//combat组件
 class UCombat;
-//属性
 class UAttributeComponent;
+class UEnhancedInputComponent;
 
 
 UCLASS()
@@ -36,94 +29,80 @@ class XIUXIAN_API ATianji : public ACharacter, public IGetHitInterface
 public:
 	ATianji();
 
-	virtual void Tick(float DeltaTime) override;
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+	//UE的FORCEINLINE强制内联
+	FORCEINLINE void SetOverlappingItem(AActor* Item) { OverlappingItem = Item; }
 
+	FORCEINLINE EWeaponState GetWeaponState() const { return WeaponState; }
+
+	FORCEINLINE TObjectPtr<AWeapon> GetEquippedWeapon() const { return EquippedWeapon; }
 
 protected:
 	virtual void BeginPlay() override;
 
 private:
-/*人物旋转*/
-	UPROPERTY()
-	TObjectPtr<UCharacterMovementComponent> MovementComponent;
-/*第三人称视角*/
+	//视角移动
 	void Look(const FInputActionValue& Value);
-
-	UPROPERTY(VisibleAnywhere, Category = "Camera")
-	TObjectPtr<USpringArmComponent> SpringArm;
-	UPROPERTY(VisibleAnywhere, Category = "Camera")
-	TObjectPtr<UCameraComponent> Camera;
-	UPROPERTY(EditDefaultsOnly,Category = "Camera")
-	TObjectPtr<UInputAction> IA_Look;
-
-/* 移动 */
 	void Move(const FInputActionValue& Value);
+	//停止移动后调回walkspeed
 	void Release(const FInputActionValue& Value);
+	//按键shift加速
 	void Sprint();
 	void Jump();
-
-	UPROPERTY(EditDefaultsOnly,Category = "Input")
-	TObjectPtr<UInputAction> IA_Move;
-	UPROPERTY(EditDefaultsOnly,Category = "Input")
-	TObjectPtr<UInputAction> IA_Sprint;
-	UPROPERTY(EditDefaultsOnly,Category = "Input")
-	TObjectPtr<UInputAction> IA_Jump;
-
-/* 菜单 */
-	void Menu();
-
-	UPROPERTY(EditDefaultsOnly,Category = "Input")
-	TObjectPtr<UInputAction> IA_Menu;
-
-/* 拾取 */
-	UPROPERTY(EditDefaultsOnly, Category = "Input")
-	TObjectPtr<UInputAction> IA_Pickup;
-
-
+	//拾取对象若为武器则调用PickupWeapon
 	void Pickup();
 	void PickupWeapon(AWeapon* Weapon);
-
-/* 攻击 */
-	UPROPERTY(EditDefaultsOnly, Category = "Input")
-	TObjectPtr<UInputAction> IA_Attack;
-
 	void Attack();
-
-/* 受击 */
+	//响应武器的ExecuteGetHit
 	void GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter);
 
-/* 音效 */
-	UPROPERTY(EditAnywhere, Category = "Sound")
-	TObjectPtr<USoundBase> GetHitSound;
-/* 状态 */
-	UPROPERTY(EditDefaultsOnly, Category = "Combat")
+	
+
+	UPROPERTY(EditAnywhere, Category = "Person | MovementComponent")
+	TObjectPtr<UCharacterMovementComponent> MovementComponent;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Person | CombatComponent")
 	TObjectPtr<UCombat> Combat;
 
-	AWeapon* EquippedWeapon = nullptr;
-	EWeaponState WeaponState = EWeaponState::EWS_Unequipped;
-/* 属性 */
-	UPROPERTY(EditDefaultsOnly, Category = "Attribute")
+	UPROPERTY(EditDefaultsOnly, Category = "Person | AttributeComponent")
 	TObjectPtr<UAttributeComponent> AttributeComponent; 
 
+	UPROPERTY(VisibleAnywhere, Category = "Person | Camera")
+	TObjectPtr<USpringArmComponent> SpringArm;
+	UPROPERTY(VisibleAnywhere, Category = "Person | Camera")
+	TObjectPtr<UCameraComponent> Camera;
 
-public:
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	UPROPERTY(VisibleAnywhere, Category = "Person | Input")
+	TObjectPtr<UEnhancedInputComponent> EnhancedInputComponent;
+	UPROPERTY(EditDefaultsOnly,Category = "Person | Input")
+	TObjectPtr<UInputAction> IA_Look;
+	UPROPERTY(EditDefaultsOnly,Category = "Person | Input")
+	TObjectPtr<UInputAction> IA_Move;
+	UPROPERTY(EditDefaultsOnly,Category = "Person | Input")
+	TObjectPtr<UInputAction> IA_Sprint;
+	UPROPERTY(EditDefaultsOnly,Category = "Person | Input")
+	TObjectPtr<UInputAction> IA_Jump;
+	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
+	TObjectPtr<UInputAction> IA_Pickup;
+	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
+	TObjectPtr<UInputAction> IA_Attack;
 
-	//公开委托，外部可以绑定监听
-	UPROPERTY(BlueprintAssignable, Category = "Menu")
-	FOnOpenMenuRequest OnOpenMenuRequest;
-	UPROPERTY(VisibleAnywhere)
-	AWeapon* OverlappingItem;
+	UPROPERTY(EditAnywhere, Category = "Person | Sound")
+	TObjectPtr<USoundBase> GetHitSound;
 
+	UPROPERTY(VisibleAnywhere, Category = "Person | Information")
+	TWeakObjectPtr<AActor> OverlappingItem;
 
-	//UE的FORCEINLINE强制内联
-	FORCEINLINE void SetOverlappingItem(AWeapon* Item) { OverlappingItem = Item; }
+	UPROPERTY(VisibleAnywhere, Category = "Person | Information")
+	TObjectPtr<AWeapon> EquippedWeapon = nullptr;
+	UPROPERTY(EditAnywhere, Category = "Person | Move")
+	float WalkSpeed = 400.f;
+	UPROPERTY(EditAnywhere, Category = "Person | Move")
+	float RunSpeed = 600.f;
 
-	FORCEINLINE EWeaponState GetWeaponState() const { return WeaponState; }
+	EWeaponState WeaponState = EWeaponState::EWS_Unequipped;
 
-	FORCEINLINE AWeapon* GetEquippedWeapon() const { return EquippedWeapon; }
-
-	void PlayMontageSection(UAnimMontage* Montage, const FName& SectionName);
+	
 
 };

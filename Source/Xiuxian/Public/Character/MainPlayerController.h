@@ -9,6 +9,8 @@
 class UPlayerHeathBarWidget;
 class UInputMappingContext;
 class UInventoryInteractionComponent;
+class UMenuWidget;
+class UInputAction;
 
 UCLASS()
 class XIUXIAN_API AMainPlayerController : public APlayerController
@@ -22,15 +24,27 @@ protected:
 	virtual void SetupInputComponent() override;
 
 private:
-	/* 组件 */
-	UPROPERTY(EditDefaultsOnly, Category = "Components")
+
+	UPROPERTY(EditDefaultsOnly, Category = "Person | Component")
 	TObjectPtr<UInventoryInteractionComponent> InventoryInteractionComponent;
-	/* 输入 */ 
-	UPROPERTY(EditDefaultsOnly, Category = "Input")
+
+	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
 	TObjectPtr<UInputMappingContext> IMC_Tianji;
-	/* 血条 */
-	UPROPERTY(EditDefaultsOnly, Category = "HUD")
+	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
+	TObjectPtr<UInputMappingContext> IMC_Global;
+	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
+	TObjectPtr<UInputAction> IA_OpenMenu;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Person | UI")
 	TSubclassOf<UPlayerHeathBarWidget> PlayerHealthBarWidgetClass;
-	UPROPERTY()
-	TObjectPtr<UPlayerHeathBarWidget> PlayerHealthBarWidget;
+
+	TWeakObjectPtr<UPlayerHeathBarWidget> PlayerHealthBarWidget;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Person | PersonalAsset")
+	TSubclassOf<UMenuWidget> MenuWidgetClass;
+
+	//开始游戏添加人物血条
+	void AddHealthBarToViewport();
+	//按下ESC打开菜单栏
+	void OpenMenu();
 };

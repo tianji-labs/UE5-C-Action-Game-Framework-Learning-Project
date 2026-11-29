@@ -42,7 +42,7 @@ void UInventoryInteractionComponent::BeginPlay()
 	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer());
 	if(IsValid(Subsystem))
 	{
-		Subsystem->AddMappingContext(IMC_Inventory, 0);
+		Subsystem->AddMappingContext(IMC_Inventory, 1);
 	}
 
 	CreateHUDWidget();

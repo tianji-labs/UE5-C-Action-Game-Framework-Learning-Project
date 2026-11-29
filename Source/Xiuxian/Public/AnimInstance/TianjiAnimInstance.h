@@ -18,30 +18,29 @@ class XIUXIAN_API UTianjiAnimInstance : public UAnimInstance
 	GENERATED_BODY()
 	
 protected:
-	//初始化重写
+
 	virtual void NativeInitializeAnimation() override;
-	//更新重写
+
 	virtual void NativeUpdateAnimation(float DeltaTime) override;
 
-	//角色
 	UPROPERTY(BlueprintReadOnly)
-	ATianji* MyCharacter; 
-	//移动组件
-	UPROPERTY(BlueprintReadOnly, Category = "PersonalAsset|Movement")
-	UCharacterMovementComponent* MyCharacterMovement;  
-	//是否在空中
-	UPROPERTY(BlueprintReadOnly, Category = "PersonalAsset|Movement")
+	TWeakObjectPtr<ATianji> MyCharacter; 
+
+	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
+	TWeakObjectPtr<UCharacterMovementComponent> MyCharacterMovement;  
+
+	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
 	bool IsFalling;
-	//向量
-	UPROPERTY(BlueprintReadOnly, Category = "PersonalAsset|Movement")
+
+	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
 	FVector Velocity;
-	//地面速度
-	UPROPERTY(BlueprintReadOnly, Category = "PersonalAsset|Movement")
+
+	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
 	float GroundSpeed;
-	UPROPERTY(BlueprintReadOnly, Category = "PersonalAsset|StateType")
+	UPROPERTY(BlueprintReadOnly, Category = "Person | StateType")
 	EWeaponState WeaponState;
-	//死亡姿态
-	UPROPERTY(BlueprintReadOnly, Category = "PersonalAsset|StateType")
+
+	UPROPERTY(BlueprintReadOnly, Category = "Person | StateType")
 	EDeathPose DeathPose;
 
 	TWeakObjectPtr<UCombat> Combat;

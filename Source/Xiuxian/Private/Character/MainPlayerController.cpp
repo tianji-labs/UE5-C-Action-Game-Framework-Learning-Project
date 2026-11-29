@@ -2,12 +2,11 @@
 
 
 #include "Character/MainPlayerController.h"
-//血条
-#include "HUD/PlayerHeathBarWidget.h"
-//增强输入
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
-//插件的组件
+
+#include "HUD/PlayerHeathBarWidget.h"
+#include "HUD/MenuWidget.h"
 #include "Inventory/Public/Player/InventoryInteractionComponent.h"
 
 AMainPlayerController::AMainPlayerController()
@@ -23,15 +22,11 @@ void AMainPlayerController::BeginPlay()
 	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
 	if (IsValid(Subsystem))
 	{
-		Subsystem->AddMappingContext(IMC_Tianji, 1);
+		Subsystem->AddMappingContext(IMC_Tianji, 2);
+		Subsystem->AddMappingContext(IMC_Global, 0);
 	}
 
-	/* 血条 */
-	if (!IsLocalController()||!IsValid(PlayerHealthBarWidgetClass)) return;
-	PlayerHealthBarWidget = CreateWidget<UPlayerHeathBarWidget>(this, PlayerHealthBarWidgetClass);
-
-	if (!IsValid(PlayerHealthBarWidget)) return;
-	PlayerHealthBarWidget->AddToViewport();
+	AddHealthBarToViewport();
 }
 
 void AMainPlayerController::SetupInputComponent()
@@ -41,5 +36,32 @@ void AMainPlayerController::SetupInputComponent()
 	//绑定插件的输入
 	UEnhancedInputComponent* EnhancedInputComponent = CastChecked<UEnhancedInputComponent>(InputComponent);
 
+	EnhancedInputComponent->BindAction(IA_OpenMenu, ETriggerEvent::Started, this, &AMainPlayerController::OpenMenu);
+
 	InventoryInteractionComponent->BindInput(EnhancedInputComponent);
+}
+
+void AMainPlayerController::AddHealthBarToViewport()
+{
+	if (!IsLocalController() || !IsValid(PlayerHealthBarWidgetClass))
+	{
+		return;
+	}
+	PlayerHealthBarWidget = CreateWidget<UPlayerHeathBarWidget>(this, PlayerHealthBarWidgetClass);
+
+	if (!PlayerHealthBarWidget.IsValid())
+	{
+		return;
+	}
+	PlayerHealthBarWidget->AddToViewport();
+}
+
+void AMainPlayerController::OpenMenu()
+{
+	SetPause(true);
+
+	UMenuWidget* MenuWidget = CreateWidget<UMenuWidget>(this, MenuWidgetClass);
+
+	MenuWidget->AddToViewport();
+
 }
