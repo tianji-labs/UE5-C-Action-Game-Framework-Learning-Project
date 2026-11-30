@@ -10,22 +10,43 @@
 
 EBTNodeResult::Type UBTTask_DirectedSelectionOfPath::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
-	if (!IsValid(OwnerComp.GetAIOwner())) return EBTNodeResult::Failed;
+	if (!IsValid(OwnerComp.GetAIOwner()))
+	{
+		return EBTNodeResult::Failed;
+	}
 	AEnemy* Enemy = Cast<AEnemy>(OwnerComp.GetAIOwner()->GetPawn());
 	UBlackboardComponent* Blackboard= OwnerComp.GetBlackboardComponent();
 
-	//获取黑板与Enemy
-	if (!IsValid(Enemy) || !IsValid(Blackboard)) return EBTNodeResult::Failed;
-	FVector PatrolLocation = Blackboard->GetValueAsVector(FName("PatrolLocation"));
+	if (!IsValid(Enemy) || !IsValid(Blackboard))
+	{
+		return EBTNodeResult::Failed;
+	}
 	TArray<TObjectPtr<AActor>> PatrolTargets = Enemy->GetPatrolTargets();
 
-	//创建数组存放余下巡逻位置
+	if (!ChoosePatrolTarget(PatrolTargets,Blackboard))
+	{
+		return EBTNodeResult::Failed;
+	}
+
+	return EBTNodeResult::Succeeded;
+}
+
+//返回是否成功执行
+bool UBTTask_DirectedSelectionOfPath::ChoosePatrolTarget(const TArray<TObjectPtr<AActor>>& PatrolTargets, UBlackboardComponent* Blackboard)
+{
 	TArray<TObjectPtr<AActor>> NewPatrolTargets;
 	if (PatrolTargets.Num() == 0)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("PatrolTargets is nullptr"));
-		return EBTNodeResult::Failed;
+		return false;
 	}
+	if (!IsValid(Blackboard))
+	{
+		return false;
+	}
+	FVector PatrolLocation = Blackboard->GetValueAsVector(FName("PatrolLocation"));
+
+
 	for (int Index = 0; Index < PatrolTargets.Num(); Index++)
 	{
 		if (PatrolTargets[Index].Get()->GetActorLocation() != PatrolLocation)
@@ -33,8 +54,6 @@ EBTNodeResult::Type UBTTask_DirectedSelectionOfPath::ExecuteTask(UBehaviorTreeCo
 			NewPatrolTargets.AddUnique(PatrolTargets[Index]);
 		}
 	}
-
-	//获取巡逻点从新数组
 	const int32 NewPatrolTargetsNum = NewPatrolTargets.Num();
 	if (NewPatrolTargetsNum > 0)
 	{
@@ -42,6 +61,5 @@ EBTNodeResult::Type UBTTask_DirectedSelectionOfPath::ExecuteTask(UBehaviorTreeCo
 		FVector NewPatrolLocation = NewPatrolTargets[TargetSelection].Get()->GetActorLocation();
 		Blackboard->SetValueAsVector(FName("PatrolLocation"), NewPatrolLocation);
 	}
-
-	return EBTNodeResult::Succeeded;
+	return true;
 }

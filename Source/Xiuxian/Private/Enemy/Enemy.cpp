@@ -2,26 +2,26 @@
 
 
 #include "Enemy/Enemy.h"
-
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/SphereComponent.h"
 #include"Components/CapsuleComponent.h"
 #include "Component/EnemyPerception.h"
 #include"Perception/AISenseConfig_Sight.h"
+#include "Kismet/GameplayStatics.h"
+#include "BehaviorTree/BlackboardComponent.h"
+#include "Animation/AnimInstance.h"
+
 #include"Component/EnemyAttributeComponent.h"
 #include"Component/EnemyAIController.h"
 #include "Component/HealthBarWidgetComponent.h"
 #include"Item/Weapon.h"
-#include "Kismet/GameplayStatics.h"
-#include"AnimInstance/EnemyAnimInstance.h"
-#include "BehaviorTree/BlackboardComponent.h"
-#include "Animation/AnimInstance.h"
+
+
 
 AEnemy::AEnemy()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	//感知
 	EnemyPerception = CreateDefaultSubobject<UEnemyPerception>(TEXT("EnemyPerception"));
 	SightConfig = CreateDefaultSubobject<UAISenseConfig_Sight>(TEXT("SightConfig"));
 	SightConfig->SightRadius = 1000.f; //视距半径（能看多远）
@@ -36,13 +36,13 @@ AEnemy::AEnemy()
 	GetSenseImplementation 获得配置对应的 Sense 类型  AISense_Sight
 	SetDominantSense 把 Sense 设置为主要/主导感知类型
 	*/
-	//属性
+
 	EnemyAttributeComponent = CreateDefaultSubobject<UEnemyAttributeComponent>(TEXT("EnemyAttributeComp"));
-	//攻击范围
+
 	AttackRangeSphere = CreateDefaultSubobject<USphereComponent>(TEXT("AttackRangeSphere"));
 	AttackRangeSphere->SetupAttachment(GetRootComponent());
 	AttackRangeSphere->InitSphereRadius(AttackRadius);
-	//UI
+
 	HealthBarWidgetComponent = CreateDefaultSubobject<UHealthBarWidgetComponent>(TEXT("HealthBarWidgetComponent"));
 }
 
@@ -55,86 +55,47 @@ void AEnemy::BeginPlay()
 	EquipDefaultWeapon();
 
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (!IsValid(AnimInstance)) return;
+	if (!IsValid(AnimInstance))
+	{
+		return;
+	}
 	AnimInstance->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &AEnemy::SetWeaponCollidion);
 
-	if (!IsValid(AttackRangeSphere)) return;
+	if (!IsValid(AttackRangeSphere))
+	{
+		return;
+	}
 	AttackRangeSphere->OnComponentBeginOverlap.AddUniqueDynamic(this, &AEnemy::AttackRangeBeginOverlap);
 	AttackRangeSphere->OnComponentEndOverlap.AddUniqueDynamic(this, &AEnemy::AttackRangeEndOverlap);
-
 }
 
-//攻击范围检测
-void AEnemy::AttackRangeBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (OtherActor == this) return;
-	if (!GetBlackboardComponent()) return;
-	GetBlackboardComponent()->SetValueAsBool(FName("InAttackRange"), true);
-}
-
-void AEnemy::AttackRangeEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
-{
-	if (!GetBlackboardComponent()) return;
-	GetBlackboardComponent()->SetValueAsBool(FName("InAttackRange"), false);
-}
-
-//修改速度
-void AEnemy::UpdateSpeed(float NewSpeed)
-{
-	if (!IsValid(GetCharacterMovement())) return;
-	GetCharacterMovement()->MaxWalkSpeed = NewSpeed;
-}
-
-//受击相关
-void AEnemy::GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter)
-{
-
-	//受击时修改黑板值IsGethit
-	if (!IsValid(GetBlackboardComponent())) return;
-	GetBlackboardComponent()->SetValueAsObject(FName("ActorTarget"), Hitter);
-	GetBlackboardComponent()->SetValueAsBool(FName("IsGetHit"), true);
-	//播放受击音效
-	if (!IsValid(GetHitSound)) return;
-	UGameplayStatics::PlaySoundAtLocation(this, GetHitSound, ImpactPoint);
-}
-
-//获取黑板
-UBlackboardComponent* AEnemy::GetBlackboardComponent() const
-{
-	AEnemyAIController* EnemyAIController = Cast<AEnemyAIController>(GetController());
-
-	if (!IsValid(EnemyAIController)) return nullptr;
-	return EnemyAIController->GetBlackboardComponent();
-}
-
-void AEnemy::Die()
-{
-
-	SetLifeSpan(5.f);
-
-	if (!IsValid(GetCharacterMovement())) return;
-	GetCharacterMovement()->bOrientRotationToMovement = false;
-	GetCharacterMovement()->bUseControllerDesiredRotation = false;
-	bUseControllerRotationYaw = false;
-
-
-	if (IsValid(GetCapsuleComponent()))
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	if (IsValid(AnimInstance))
 	{
-		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		AnimInstance->OnPlayMontageNotifyBegin.RemoveAll(this);
 	}
-
-	if (!IsValid(DeafaultWeapon)) return;
-	DeafaultWeapon->SetBoxNoCollision();
-	DeafaultWeapon->SetLifeSpan(5.f);
+	if (IsValid(AttackRangeSphere))
+	{
+		AttackRangeSphere->OnComponentBeginOverlap.RemoveAll(this);
+		AttackRangeSphere->OnComponentEndOverlap.RemoveAll(this);
+	}
+	Super::EndPlay(EndPlayReason);
 }
 
-//播放动画并设置结束委托
 bool AEnemy::PlayAttackMontage(const FOnMontageEnded& EndDelegate)
 {
-	if (!IsValid(AttackMontage)) return false;
+	if (!IsValid(AttackMontage))
+	{
+		return false;
+	}
 
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (!IsValid(AnimInstance)) return false;
+	if (!IsValid(AnimInstance))
+	{
+		return false;
+	}
 
 	if (AnimInstance->Montage_Play(AttackMontage) <= 0.f) return false;
 
@@ -142,7 +103,6 @@ bool AEnemy::PlayAttackMontage(const FOnMontageEnded& EndDelegate)
 	AnimInstance->Montage_SetEndDelegate(Delegate, AttackMontage);
 
 	return true;
-
 }
 
 bool AEnemy::PlayGetHitMontage(AActor* Hitter, const FOnMontageEnded& EndDelegate)
@@ -170,11 +130,17 @@ bool AEnemy::PlayGetHitMontage(AActor* Hitter, const FOnMontageEnded& EndDelegat
 	}
 
 	//播放失败返回false
-	if(!PlaySectionMontage(Section, GetHitMontage)) return false;
+	if (!PlaySectionMontage(Section, GetHitMontage))
+	{
+		return false;
+	}
 
 	//设置动画结束委托
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (!IsValid(AnimInstance)) return false;
+	if (!IsValid(AnimInstance))
+	{
+		return false;
+	}
 
 	FOnMontageEnded Delegate = EndDelegate;
 	AnimInstance->Montage_SetEndDelegate(Delegate, GetHitMontage);
@@ -199,14 +165,151 @@ bool AEnemy::PlayDeathMontage(AActor* Hitter, const FOnMontageEnded& EndDelegate
 		Section = FName("ForBack");
 		DeathPose = EDeathPose::EDP_DeathBack;
 	}
-	//播放失败返回false
-	if (!PlaySectionMontage(Section, DeadMontage)) return false;
+
+	if (!PlaySectionMontage(Section, DeadMontage))
+	{
+		return false;
+	}
 
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (!IsValid(AnimInstance)) return false;
+	if (!IsValid(AnimInstance))
+	{
+		return false;
+	}
 
 	FOnMontageEnded Delegate = EndDelegate;
 	AnimInstance->Montage_SetEndDelegate(Delegate, DeadMontage);
+
+	return true;
+}
+
+void AEnemy::UpdateSpeed(float NewSpeed)
+{
+	if (!IsValid(GetCharacterMovement()))
+	{
+		return;
+	}
+	GetCharacterMovement()->MaxWalkSpeed = NewSpeed;
+}
+
+void AEnemy::Die()
+{
+
+	SetLifeSpan(DestructionTime);
+
+	if (!IsValid(GetCharacterMovement()))
+	{
+		return;
+	}
+	GetCharacterMovement()->bOrientRotationToMovement = false;
+	GetCharacterMovement()->bUseControllerDesiredRotation = false;
+	bUseControllerRotationYaw = false;
+
+
+	if (IsValid(GetCapsuleComponent()))
+	{
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	//销毁武器
+	if (!IsValid(DeafaultWeapon))
+	{
+		return;
+	}
+	DeafaultWeapon->SetBoxNoCollision();
+	DeafaultWeapon->SetLifeSpan(DestructionTime);
+}
+
+UBlackboardComponent* AEnemy::GetBlackboardComponent() const
+{
+	AEnemyAIController* EnemyAIController = Cast<AEnemyAIController>(GetController());
+
+	if (!IsValid(EnemyAIController))
+	{
+		return nullptr;
+	}
+	return EnemyAIController->GetBlackboardComponent();
+}
+
+void AEnemy::AttackRangeBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (OtherActor == this)
+	{
+		return;
+	}
+	if (!GetBlackboardComponent())
+	{
+		return;
+	}
+	GetBlackboardComponent()->SetValueAsBool(FName("InAttackRange"), true);
+}
+
+void AEnemy::AttackRangeEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	if (!GetBlackboardComponent())
+	{
+		return;
+	}
+	GetBlackboardComponent()->SetValueAsBool(FName("InAttackRange"), false);
+}
+
+void AEnemy::SetWeaponCollidion(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPointPayload)
+{
+	if (!IsValid(DeafaultWeapon))
+	{
+		return;
+	}
+
+	if (NotifyName == FName("EnableCollision"))
+	{
+
+		DeafaultWeapon->SetWeaponCollisionEnable(true);
+	}
+	if (NotifyName == FName("UnableCollision"))
+	{
+		DeafaultWeapon->SetWeaponCollisionEnable(false);
+	}
+}
+
+void AEnemy::GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter)
+{
+	//受击时修改黑板值IsGethit
+	if (!IsValid(GetBlackboardComponent()))
+	{
+		return;
+	}
+	GetBlackboardComponent()->SetValueAsObject(FName("ActorTarget"), Hitter);
+	GetBlackboardComponent()->SetValueAsBool(FName("IsGetHit"), true);
+	//播放受击音效
+	if (!IsValid(GetHitSound))
+	{
+		return;
+	}
+	UGameplayStatics::PlaySoundAtLocation(this, GetHitSound, ImpactPoint);
+}
+
+void AEnemy::EquipDefaultWeapon()
+{
+	UWorld* World = GetWorld();
+	if (World && IsValid(WeaponClass))
+	{
+		DeafaultWeapon = World->SpawnActor<AWeapon>(WeaponClass);
+		DeafaultWeapon->Equip(GetMesh(), FName("RightHandWeapon"), this, this);
+		DeafaultWeapon->SetSphereNocollision();
+	}
+}
+
+bool AEnemy::PlaySectionMontage(FName Section, UAnimMontage* Montage)
+{
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	if (!IsValid(AnimInstance) || !IsValid(Montage))
+	{
+		return false;
+	}
+	if (AnimInstance->Montage_Play(Montage) <= 0.f)
+	{
+		return false;
+	}
+	AnimInstance->Montage_JumpToSection(Section, Montage);
 
 	return true;
 }
@@ -238,43 +341,6 @@ double AEnemy::ObtainAngleForAnim(AActor* Hitter)
 
 	return Theta;
 }
-
-/* 武器 */
-void AEnemy::EquipDefaultWeapon()
-{
-	UWorld* World = GetWorld();
-	if (World && IsValid(WeaponClass))
-	{
-		DeafaultWeapon = World->SpawnActor<AWeapon>(WeaponClass);
-		DeafaultWeapon->Equip(GetMesh(), FName("RightHandWeapon"), this, this);
-		DeafaultWeapon->SetSphereNocollision();
-	}
-}
-
-void AEnemy::SetWeaponCollidion(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPointPayload)
-{
-	if (!IsValid(DeafaultWeapon)) return;
-
-	if (NotifyName == FName("EnableCollision"))
-	{
-
-		DeafaultWeapon->SetWeaponCollisionEnable(true);
-	}
-	if (NotifyName == FName("UnableCollision"))
-	{
-		DeafaultWeapon->SetWeaponCollisionEnable(false);
-	}
-}
-/* 通用 */
-bool AEnemy::PlaySectionMontage(FName Section, UAnimMontage* Montage)
-{
-	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (!IsValid(AnimInstance) || !IsValid(Montage)) return false;
-	if(AnimInstance->Montage_Play(Montage) <= 0.f) return false;
-	AnimInstance->Montage_JumpToSection(Section, Montage);
-	return true;
-}
-
 
 
 

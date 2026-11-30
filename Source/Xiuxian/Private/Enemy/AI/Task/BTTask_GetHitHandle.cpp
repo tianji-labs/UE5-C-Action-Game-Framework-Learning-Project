@@ -12,15 +12,20 @@ EBTNodeResult::Type UBTTask_GetHitHandle::ExecuteTask(UBehaviorTreeComponent& Ow
 {
 	BehaviorTreeComp = &OwnerComp;
 
-	if (!IsValid(OwnerComp.GetAIOwner())) return EBTNodeResult::Failed;
+	if (!IsValid(OwnerComp.GetAIOwner()))
+	{
+		return EBTNodeResult::Failed;
+	}
 	AEnemy* Enemy = Cast<AEnemy>(OwnerComp.GetAIOwner()->GetPawn());
 	UBlackboardComponent* Blackboard = OwnerComp.GetBlackboardComponent();
 
-	//获取TargetActor
-	if(!IsValid(Enemy) || !IsValid(Blackboard)) return EBTNodeResult::Failed;
+	if (!IsValid(Enemy) || !IsValid(Blackboard))
+	{
+		return EBTNodeResult::Failed;
+	}
 	AActor* TargetActor = Cast<AActor>(Blackboard->GetValueAsObject(TargetActorKey.SelectedKeyName));
 
-	//绑定回调函数
+	//动画结束时完成Task
 	FOnMontageEnded OnGetHitEnded;
 	OnGetHitEnded.BindUObject(this, &UBTTask_GetHitHandle::OnGetHitMontageEnded);
 
@@ -36,11 +41,16 @@ EBTNodeResult::Type UBTTask_GetHitHandle::ExecuteTask(UBehaviorTreeComponent& Ow
 
 void UBTTask_GetHitHandle::OnGetHitMontageEnded(UAnimMontage* Montage, bool bInterrupted)
 {
-	if (!IsValid(BehaviorTreeComp)) return;
-
 	FinishLatentTask(*BehaviorTreeComp, bInterrupted ? EBTNodeResult::Failed : EBTNodeResult::Succeeded);
 
-	BehaviorTreeComp->GetBlackboardComponent()->SetValueAsBool(FName("IsGetHit"), false);
+	bool bHasBlackboardComponent = IsValid(BehaviorTreeComp) && IsValid(BehaviorTreeComp->GetBlackboardComponent());
+	if (!bHasBlackboardComponent)
+	{
+		BehaviorTreeComp = nullptr;
+		return;
+	}
+	UBlackboardComponent* Blackboard = BehaviorTreeComp->GetBlackboardComponent();
+	Blackboard->SetValueAsBool(FName("IsGetHit"), false);
 
 	BehaviorTreeComp = nullptr;
 }

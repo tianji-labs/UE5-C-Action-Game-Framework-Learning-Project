@@ -8,6 +8,7 @@
 
 class UBehaviorTreeComponent;
 
+
 UCLASS()
 class XIUXIAN_API UBTTask_DeathHandle : public UBTTaskNode
 {
@@ -17,11 +18,17 @@ protected:
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 
 private:
+	//动画结束时结束当前节点
+	void OnMontageEnd(UAnimMontage* Montage, bool bInterrupted);
+
+
 	UPROPERTY(EditAnywhere, Category = "Blackboard")
 	FBlackboardKeySelector TargetActorKey;
 
-	FOnMontageEnded OnDeathMontageEnded;
 	UBehaviorTreeComponent* BehaviorTreeComp = nullptr;
 
-	void OnMontageEnd(UAnimMontage* Montage, bool bInterrupted);
+	FOnMontageEnded OnDeathMontageEnded;
+
+
+
 };

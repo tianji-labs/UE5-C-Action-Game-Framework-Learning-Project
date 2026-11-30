@@ -12,10 +12,11 @@ UCLASS()
 class XIUXIAN_API UEnemyAttributeComponent : public UAttributeComponent
 {
 	GENERATED_BODY()
+public:
+	FOnEnemyHealthChanged OnEnemyHealthChanged;
 
 private:
 	virtual void HandleTakeAnyDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser) override;
 
-public:
-	FOnEnemyHealthChanged OnEnemyHealthChanged;
+
 };

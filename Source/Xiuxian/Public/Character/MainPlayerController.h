@@ -25,22 +25,22 @@ protected:
 
 private:
 
-	UPROPERTY(EditDefaultsOnly, Category = "Person | Component")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | Component")
 	TObjectPtr<UInventoryInteractionComponent> InventoryInteractionComponent;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | Input")
 	TObjectPtr<UInputMappingContext> IMC_Tianji;
-	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | Input")
 	TObjectPtr<UInputMappingContext> IMC_Global;
-	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | Input")
 	TObjectPtr<UInputAction> IA_OpenMenu;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Person | UI")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | UI")
 	TSubclassOf<UPlayerHeathBarWidget> PlayerHealthBarWidgetClass;
 
 	TWeakObjectPtr<UPlayerHeathBarWidget> PlayerHealthBarWidget;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Person | PersonalAsset")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | PersonalAsset")
 	TSubclassOf<UMenuWidget> MenuWidgetClass;
 
 	//开始游戏添加人物血条

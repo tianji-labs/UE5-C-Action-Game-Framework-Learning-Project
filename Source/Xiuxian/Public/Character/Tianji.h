@@ -52,53 +52,55 @@ private:
 	void Jump();
 	//拾取对象若为武器则调用PickupWeapon
 	void Pickup();
+	//拾取到插槽
 	void PickupWeapon(AWeapon* Weapon);
+	//调用Combat切换攻击状态
 	void Attack();
-	//响应武器的ExecuteGetHit
+	//响应武器的ExecuteGetHit并调用Combat切换受击状态
 	void GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter);
 
 	
 
-	UPROPERTY(EditAnywhere, Category = "Person | MovementComponent")
+	UPROPERTY(EditAnywhere, Category = "Personal | MovementComponent")
 	TObjectPtr<UCharacterMovementComponent> MovementComponent;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Person | CombatComponent")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | CombatComponent")
 	TObjectPtr<UCombat> Combat;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Person | AttributeComponent")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | AttributeComponent")
 	TObjectPtr<UAttributeComponent> AttributeComponent; 
 
-	UPROPERTY(VisibleAnywhere, Category = "Person | Camera")
+	UPROPERTY(VisibleAnywhere, Category = "Personal | Camera")
 	TObjectPtr<USpringArmComponent> SpringArm;
-	UPROPERTY(VisibleAnywhere, Category = "Person | Camera")
+	UPROPERTY(VisibleAnywhere, Category = "Personal | Camera")
 	TObjectPtr<UCameraComponent> Camera;
 
-	UPROPERTY(VisibleAnywhere, Category = "Person | Input")
+	UPROPERTY(VisibleAnywhere, Category = "Personal | Input")
 	TObjectPtr<UEnhancedInputComponent> EnhancedInputComponent;
-	UPROPERTY(EditDefaultsOnly,Category = "Person | Input")
+	UPROPERTY(EditDefaultsOnly,Category = "Personal | Input")
 	TObjectPtr<UInputAction> IA_Look;
-	UPROPERTY(EditDefaultsOnly,Category = "Person | Input")
+	UPROPERTY(EditDefaultsOnly,Category = "Personal | Input")
 	TObjectPtr<UInputAction> IA_Move;
-	UPROPERTY(EditDefaultsOnly,Category = "Person | Input")
+	UPROPERTY(EditDefaultsOnly,Category = "Personal | Input")
 	TObjectPtr<UInputAction> IA_Sprint;
-	UPROPERTY(EditDefaultsOnly,Category = "Person | Input")
+	UPROPERTY(EditDefaultsOnly,Category = "Personal | Input")
 	TObjectPtr<UInputAction> IA_Jump;
-	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | Input")
 	TObjectPtr<UInputAction> IA_Pickup;
-	UPROPERTY(EditDefaultsOnly, Category = "Person | Input")
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | Input")
 	TObjectPtr<UInputAction> IA_Attack;
 
-	UPROPERTY(EditAnywhere, Category = "Person | Sound")
+	UPROPERTY(EditAnywhere, Category = "Personal | Sound")
 	TObjectPtr<USoundBase> GetHitSound;
 
-	UPROPERTY(VisibleAnywhere, Category = "Person | Information")
+	UPROPERTY(VisibleAnywhere, Category = "Personal | Information")
 	TWeakObjectPtr<AActor> OverlappingItem;
 
-	UPROPERTY(VisibleAnywhere, Category = "Person | Information")
+	UPROPERTY(VisibleAnywhere, Category = "Personal | Information")
 	TObjectPtr<AWeapon> EquippedWeapon = nullptr;
-	UPROPERTY(EditAnywhere, Category = "Person | Move")
+	UPROPERTY(EditAnywhere, Category = "Personal | Move")
 	float WalkSpeed = 400.f;
-	UPROPERTY(EditAnywhere, Category = "Person | Move")
+	UPROPERTY(EditAnywhere, Category = "Personal | Move")
 	float RunSpeed = 600.f;
 
 	EWeaponState WeaponState = EWeaponState::EWS_Unequipped;

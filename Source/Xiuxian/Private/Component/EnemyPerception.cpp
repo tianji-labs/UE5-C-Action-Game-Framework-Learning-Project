@@ -14,12 +14,13 @@ void UEnemyPerception::BeginPlay()
 	Enemy = Cast<AEnemy>(GetOwner());
 }
 
-
-
 void UEnemyPerception::HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
 	bool bSensed = Stimulus.WasSuccessfullySensed();
-	
+	if (!IsValid(Enemy))
+	{
+		return;
+	}
 	if (Actor->ActorHasTag(FName("Player")) && bSensed)
 	{
 		//目标被感知，取消延迟后追击
@@ -38,6 +39,17 @@ void UEnemyPerception::HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus 
 void UEnemyPerception::CancelChase()
 {
 	//设置取消追击相关黑板值
-	Enemy->GetBlackboardComponent()->SetValueAsObject(FName("ActorTarget"), nullptr);
+	if (!IsValid(Enemy))
+	{
+		return;
+	}
+	bool bHasBlackboard = IsValid(Enemy->GetBlackboardComponent());
+	if (!bHasBlackboard)
+	{
+		return;
+	}
+	UBlackboardComponent* Blackboard = Enemy->GetBlackboardComponent();
+	Blackboard->SetValueAsObject(FName("ActorTarget"), nullptr);
+	//广播目标丢失->血条组件隐藏
 	OnTrackLoss.Broadcast();
 }

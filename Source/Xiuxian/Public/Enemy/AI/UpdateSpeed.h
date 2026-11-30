@@ -18,8 +18,7 @@ public:
 	UUpdateSpeed();
 
 protected:
-
-	//激活时调用
+	//激活更新速度
 	virtual void OnBecomeRelevant(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 
 	UPROPERTY(EditAnywhere, Category = "Speed")

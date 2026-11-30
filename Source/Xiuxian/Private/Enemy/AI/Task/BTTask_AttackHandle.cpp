@@ -14,16 +14,18 @@ UBTTask_AttackHandle::UBTTask_AttackHandle()
 
 EBTNodeResult::Type UBTTask_AttackHandle::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
-	//获取行为树组件
 	BehaviorTreeComp = &OwnerComp;
 
-	//获取Enemy
-	if (!IsValid(OwnerComp.GetAIOwner())) return EBTNodeResult::Failed;
+	if (!IsValid(OwnerComp.GetAIOwner()))
+	{
+		return EBTNodeResult::Failed;
+	}
 	AEnemy* Enemy = Cast<AEnemy>(OwnerComp.GetAIOwner()->GetPawn());
 
 	FOnMontageEnded OnAttackEnded;
 	OnAttackEnded.BindUObject(this, &UBTTask_AttackHandle::OnMontageEnded);
 
+	//播放失败返回failed
 	if (!Enemy->PlayAttackMontage(OnAttackEnded))
 	{
 		BehaviorTreeComp = nullptr;

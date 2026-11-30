@@ -16,5 +16,7 @@ class XIUXIAN_API UBTTask_DirectedSelectionOfPath : public UBTTaskNode
 	
 protected:
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
+	//选择其它巡逻点进行移动
+	bool ChoosePatrolTarget(const TArray<TObjectPtr<AActor>>& PatrolTargets, UBlackboardComponent* Blackboard);
 
 };

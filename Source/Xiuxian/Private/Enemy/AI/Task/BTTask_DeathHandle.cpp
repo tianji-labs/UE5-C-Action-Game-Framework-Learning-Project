@@ -10,18 +10,23 @@
 
 EBTNodeResult::Type UBTTask_DeathHandle::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
-	//获取Enemy与blackboard
-	if (!IsValid(OwnerComp.GetAIOwner())) return EBTNodeResult::Failed;
+	if (!IsValid(OwnerComp.GetAIOwner()))
+	{
+		return EBTNodeResult::Failed;
+	}
 	AEnemy* Enemy = Cast<AEnemy>(OwnerComp.GetAIOwner()->GetPawn());
 	UBlackboardComponent* Blackboard = OwnerComp.GetBlackboardComponent();
 
-	if (!IsValid(Enemy) || !IsValid(Blackboard)) return EBTNodeResult::Failed;
+	if (!IsValid(Enemy) || !IsValid(Blackboard))
+	{
+		return EBTNodeResult::Failed;
+	}
 	AActor* TargetActor = Cast<AActor>(Blackboard->GetValueAsObject(TargetActorKey.SelectedKeyName));
 
-	//绑定回调
+	//动画结束后完成Task
 	OnDeathMontageEnded.BindUObject(this, &UBTTask_DeathHandle::OnMontageEnd);
 
-	//播放死亡动画，若失败返回failed
+	//播放失败返回failed
 	if (!Enemy->PlayDeathMontage(TargetActor, OnDeathMontageEnded))
 	{
 		BehaviorTreeComp = nullptr;
@@ -35,8 +40,6 @@ EBTNodeResult::Type UBTTask_DeathHandle::ExecuteTask(UBehaviorTreeComponent& Own
 
 void UBTTask_DeathHandle::OnMontageEnd(UAnimMontage* Montage, bool bInterrupted)
 {
-	if (!IsValid(BehaviorTreeComp)) return;
-
 	FinishLatentTask(*BehaviorTreeComp, bInterrupted ? EBTNodeResult::Failed : EBTNodeResult::Succeeded);
 
 	BehaviorTreeComp = nullptr;

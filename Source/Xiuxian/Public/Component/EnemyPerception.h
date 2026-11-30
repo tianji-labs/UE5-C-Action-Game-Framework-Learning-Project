@@ -18,24 +18,17 @@ class XIUXIAN_API UEnemyPerception : public UAIPerceptionComponent
 	GENERATED_BODY()
 	
 public:
-
+	FOnTrackLoss OnTrackLoss;
 
 protected:
 
 	virtual void BeginPlay() override;
 
 private:
-	//ÐÐÎªÊ÷
-	TObjectPtr<AEnemy> Enemy;
-	FTimerHandle CancelChaseHandle;
-
-
-	void CancelChase();
-
 	UFUNCTION()
 	void HandleTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
+	void CancelChase();
 
-public:
-	FOnTrackLoss OnTrackLoss;
-
+	TObjectPtr<AEnemy> Enemy;
+	FTimerHandle CancelChaseHandle;
 };

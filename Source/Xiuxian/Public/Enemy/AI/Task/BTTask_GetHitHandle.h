@@ -17,10 +17,11 @@ protected:
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 
 private:
+	void OnGetHitMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+
 	UPROPERTY(EditAnywhere, Category = "Blackboard")
 	FBlackboardKeySelector TargetActorKey;
 
 	UBehaviorTreeComponent* BehaviorTreeComp = nullptr;
 
-	void OnGetHitMontageEnded(UAnimMontage* Montage, bool bInterrupted);
 };

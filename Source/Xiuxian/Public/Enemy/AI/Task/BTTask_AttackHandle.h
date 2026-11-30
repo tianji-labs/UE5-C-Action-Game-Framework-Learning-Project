@@ -19,9 +19,11 @@ protected:
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 
 private:
+	//动画中断时该节点返回falid或succeeded
+	void OnMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+
 	UBehaviorTreeComponent* BehaviorTreeComp = nullptr;
 
 	FOnMontageEnded OnAttackMontageEnded;
 
-	void OnMontageEnded(UAnimMontage* Montage, bool bInterrupted);
 };

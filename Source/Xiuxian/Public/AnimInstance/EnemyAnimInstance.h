@@ -21,18 +21,18 @@ protected:
 
 	virtual void NativeUpdateAnimation(float DeltaTime) override;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | Enemy")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | Enemy")
 	TWeakObjectPtr<AEnemy> Enemy;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | Movement")
 	TWeakObjectPtr<UCharacterMovementComponent> MyCharacterMovement;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | State")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | State")
 	EDeathPose DeathPose;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | Movement")
 	FVector Velocity;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | Movement")
 	float GroundSpeed;
 };

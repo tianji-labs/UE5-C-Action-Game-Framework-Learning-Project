@@ -174,7 +174,7 @@ void ATianji::Attack()
 	{
 		return;
 	}
-	Combat->HandleAttack();
+	Combat->ChangeCombatState(EPlayerCombatState::EPCS_Attacking);
 }
 	
 void ATianji::GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter)
@@ -183,19 +183,23 @@ void ATianji::GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter)
 	{
 		return;
 	}
+	//设置袭击者
+	Combat->SetHitter(Hitter);
 
 	const bool bIsDead = IsValid(AttributeComponent) && AttributeComponent->IsDead();
-
+	//若死亡则处理状态与碰撞
 	if (bIsDead)
 	{
 		Combat->HandleDeath(Hitter);
 	}
-	Combat->HandleGetHit(Hitter);
+	//切换受击状态
+	Combat->ChangeCombatState(EPlayerCombatState::EPCS_HitReact);
 
 	if (!IsValid(GetHitSound))
 	{
 		return;
 	}
+	//播放受击音效
 	UGameplayStatics::PlaySoundAtLocation(this, GetHitSound, ImpactPoint);
 }
 

@@ -26,21 +26,21 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	TWeakObjectPtr<ATianji> MyCharacter; 
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | Movement")
 	TWeakObjectPtr<UCharacterMovementComponent> MyCharacterMovement;  
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | Movement")
 	bool IsFalling;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | Movement")
 	FVector Velocity;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | Movement")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | Movement")
 	float GroundSpeed;
-	UPROPERTY(BlueprintReadOnly, Category = "Person | StateType")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | StateType")
 	EWeaponState WeaponState;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Person | StateType")
+	UPROPERTY(BlueprintReadOnly, Category = "Personal | StateType")
 	EDeathPose DeathPose;
 
 	TWeakObjectPtr<UCombat> Combat;

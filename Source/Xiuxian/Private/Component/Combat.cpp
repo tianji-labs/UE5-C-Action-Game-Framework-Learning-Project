@@ -3,6 +3,7 @@
 
 #include "Component/Combat.h"
 #include "AnimInstance/TianjiAnimInstance.h"
+
 #include "Character/StateType.h"
 #include "Character/Tianji.h"
 #include"Item/Weapon.h"
@@ -12,13 +13,7 @@
 
 UCombat::UCombat()
 {
-	PrimaryComponentTick.bCanEverTick = true;
-
-}
-
-void UCombat::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	PrimaryComponentTick.bCanEverTick = false;
 
 }
 
@@ -26,25 +21,30 @@ void UCombat::BeginPlay()
 {
 	Super::BeginPlay();
 
-/*监听通知*/
 	Owner = GetOwner();
-	if (!IsValid(Owner)) return;
+	if (!IsValid(Owner))
+	{
+		return;
+	}
 	Tianji = Cast<ATianji>(Owner);
 
-	if (!IsValid(Tianji) || !IsValid(Tianji->GetMesh())) return;
+	if (!IsValid(Tianji) || !IsValid(Tianji->GetMesh()))
+	{
+		return;
+	}
 	UAnimInstance* AnimInstance = Tianji->GetMesh()->GetAnimInstance();
 
-	if (!IsValid(AnimInstance)) return;
-	AnimInstance->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &UCombat::SetWeaponCollision);
-
-
+	if (!IsValid(AnimInstance))
+	{
+		return;
+	}
+	AnimInstance->OnPlayMontageNotifyBegin.AddUniqueDynamic(this, &UCombat::HandleWeaponCollision);
 }
 
 void UCombat::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	//AttackEnd解绑
 	ACharacter* CharOwner = Cast<ACharacter>(Owner);
-	//不要用return跳过销毁
+	//避免return跳过销毁
 	if (IsValid(CharOwner) && IsValid(CharOwner->GetMesh()))
 	{
 		UAnimInstance* AnimInstance = CharOwner->GetMesh()->GetAnimInstance();
@@ -53,41 +53,17 @@ void UCombat::EndPlay(const EEndPlayReason::Type EndPlayReason)
 			AnimInstance->OnPlayMontageNotifyBegin.RemoveAll(this);
 		}
 	}
-
 	Super::EndPlay(EndPlayReason);
 }
 
-/* 攻击 */
-void UCombat::HandleAttack()
-{
-	if (IsValid(Tianji) && Tianji->GetWeaponState() == EWeaponState::EWS_Unequipped) return;
-
-	ChangeCombatState(EPlayerCombatState::EPCS_Attacking);
-}
-
-void UCombat::PlayAttackMontage()
-{
-	if (!IsValid(AttackMontage) || AttackMontageSections.Num() == 0) return;
-	PlayMontageSection(AttackMontage, AttackMontageSections[0]);
-
-	AttackEndDelegate.BindUObject(this, &UCombat::OnAttackMontageEnded);
-
-	if(!IsValid(Tianji) || !IsValid(Tianji->GetMesh()) || !IsValid(Tianji->GetMesh()->GetAnimInstance())) return;
-	Tianji->GetMesh()->GetAnimInstance()->Montage_SetEndDelegate(AttackEndDelegate, AttackMontage);
-}
-
-void UCombat::OnAttackMontageEnded(UAnimMontage* Montage, bool bInterrupted)
-{
-	if (bInterrupted == false)
-	{
-		PlayerCombatState = EPlayerCombatState::EPCS_Unoccupied;
-	}
-}
-
-void UCombat::SetWeaponCollision(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPointPayload)
+void UCombat::HandleWeaponCollision(FName NotifyName, const FBranchingPointNotifyPayload& BranchingPointPayload)
 {
 	ATianji* OwnerCharacter = Cast<ATianji>(Owner);
-	if (!IsValid(OwnerCharacter) || !IsValid(OwnerCharacter->GetEquippedWeapon())) return;
+	bool bHasWeapon = IsValid(OwnerCharacter) && IsValid(OwnerCharacter->GetEquippedWeapon());
+	if (!bHasWeapon)
+	{
+		return;
+	}
 
 	if (NotifyName == FName("EnableCollision"))
 	{
@@ -99,51 +75,35 @@ void UCombat::SetWeaponCollision(FName NotifyName, const FBranchingPointNotifyPa
 	}
 }
 
-/* 死亡 */ 
-void UCombat::HandleDeath(AActor* Hitter)
+void UCombat::PlayAttackMontage()
 {
-	if (PlayerLifeState == EPlayerLifeState::EPLS_Dead) return;
-	ChangeCombatState(EPlayerCombatState::EPCS_Unoccupied);
-	PlayerLifeState = EPlayerLifeState::EPLS_Dead;
-	DeadAnim(Hitter);
-	UCapsuleComponent* CapsuleComp = Tianji->FindComponentByClass<UCapsuleComponent>();
-	if (IsValid(CapsuleComp))
+	if (!IsValid(AttackMontage) || AttackMontageSections.Num() == 0)
 	{
-		CapsuleComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		return;
 	}
+	PlayMontageSection(AttackMontage, AttackMontageSections[0]);
+
+	OnAttackMontageEnded.BindUObject(this, &UCombat::HandleAttackMontageEnded);
+
+	bool bHasAnimInstance = IsValid(Tianji) && IsValid(Tianji->GetMesh()) && IsValid(Tianji->GetMesh()->GetAnimInstance());
+	if (!bHasAnimInstance)
+	{
+		return;
+	}
+	UAnimInstance* AnimInstance = Tianji->GetMesh()->GetAnimInstance();
+	AnimInstance->Montage_SetEndDelegate(OnAttackMontageEnded, AttackMontage);
 }
 
-void UCombat::DeadAnim(AActor* Hitter)
+void UCombat::HandleAttackMontageEnded(UAnimMontage* Montage, bool bInterrupted)
 {
-	const double Theta = ObtainAngleForAnim(Hitter);
-
-	FName Section = FName("Back");
-
-	if (Theta <= -90.f || Theta >= 90.f)
+	if (bInterrupted == false)
 	{
-		Section = FName("Front");
-		DeathPose = EDeathPose::EDP_DeathFront;
+		PlayerCombatState = EPlayerCombatState::EPCS_Unoccupied;
 	}
-	else
-	{
-		Section = FName("Back");
-		DeathPose = EDeathPose::EDP_DeathBack;
-	}
-
-//	PlayMontageSection(DeadMontage,Section);
-}
-
-/* 受击 */
-void UCombat::HandleGetHit(AActor* Hitter)
-{
-	PlayGetHitMontage(Hitter);
-
-	ChangeCombatState(EPlayerCombatState::EPCS_HitReact);
 }
 
 void UCombat::PlayGetHitMontage(AActor* Hitter)
 {
-
 	const double Theta = ObtainAngleForAnim(Hitter);
 
 	FName Section = FName("FromBack");
@@ -165,13 +125,31 @@ void UCombat::PlayGetHitMontage(AActor* Hitter)
 		Section = FName("FromRight");
 	}
 
-	if (!IsValid(GetHitMontage)) return;
+	if (!IsValid(GetHitMontage))
+	{
+		return;
+	}
 	PlayMontageSection(GetHitMontage, Section);
 
-	GetHitEndDelegate.BindUObject(this, &UCombat::OnGetHitMontageEnded);
+	OnGetHitMontageEnded.BindUObject(this, &UCombat::HandleGetHitMontageEnded);
 
-	if (!IsValid(Tianji) || !IsValid(Tianji->GetMesh()) || !IsValid(Tianji->GetMesh()->GetAnimInstance())) return;
-	Tianji->GetMesh()->GetAnimInstance()->Montage_SetEndDelegate(GetHitEndDelegate, GetHitMontage);
+	bool bHasAnimInstance = IsValid(Tianji) && IsValid(Tianji->GetMesh()) && IsValid(Tianji->GetMesh()->GetAnimInstance());
+	if (!bHasAnimInstance)
+	{
+		return;
+	}
+	UAnimInstance* AnimInstance = Tianji->GetMesh()->GetAnimInstance();
+	AnimInstance->Montage_SetEndDelegate(OnGetHitMontageEnded, GetHitMontage);
+}
+
+void UCombat::HandleGetHitMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+{
+	if (bInterrupted == true)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UCombat::OnGetHitMontageEnded: Montage was interrupted."));
+		return;
+	}
+	ChangeCombatState(EPlayerCombatState::EPCS_Unoccupied);
 }
 
 double UCombat::ObtainAngleForAnim(AActor* Hitter)
@@ -207,22 +185,70 @@ double UCombat::ObtainAngleForAnim(AActor* Hitter)
 	return Theta;
 }
 
-void UCombat::OnGetHitMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+void UCombat::HandleDeath(AActor* Hitter)
 {
-	if (bInterrupted == true)
+	if (PlayerLifeState == EPlayerLifeState::EPLS_Dead)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UCombat::OnGetHitMontageEnded: Montage was interrupted."));
 		return;
 	}
 	ChangeCombatState(EPlayerCombatState::EPCS_Unoccupied);
+	PlayerLifeState = EPlayerLifeState::EPLS_Dead;
+	DeadAnim(Hitter);
+	UCapsuleComponent* CapsuleComp = Tianji->FindComponentByClass<UCapsuleComponent>();
+	if (IsValid(CapsuleComp))
+	{
+		CapsuleComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
 }
+
+void UCombat::DeadAnim(AActor* Hitter)
+{
+	const double Theta = ObtainAngleForAnim(Hitter);
+
+	FName Section = FName("Back");
+
+	if (Theta <= -90.f || Theta >= 90.f)
+	{
+		Section = FName("Front");
+		DeathPose = EDeathPose::EDP_DeathFront;
+	}
+	else
+	{
+		Section = FName("Back");
+		DeathPose = EDeathPose::EDP_DeathBack;
+	}
+}
+
+void UCombat::PlayMontageSection(UAnimMontage* Montage, const FName& SectionName)
+{
+	if (!IsValid(Tianji) && !IsValid(Tianji->GetMesh()))
+	{
+		return;
+	}
+	UAnimInstance* AnimInstance = Tianji->GetMesh()->GetAnimInstance();
+
+	if (!IsValid(AnimInstance) || !IsValid(Montage))
+	{
+		return;
+	}
+	AnimInstance->Montage_Play(Montage);
+	AnimInstance->Montage_JumpToSection(SectionName, Montage);
+
+}
+
 
 /* 有限状态机 */
 void UCombat::ChangeCombatState(EPlayerCombatState NewState)
 {
-	if (PlayerCombatState == NewState) return;
+	if (PlayerCombatState == NewState)
+	{
+		return;
+	}
 
-	if (!CanChangeState(NewState)) return;
+	if (!CanChangeState(NewState))
+	{
+		return;
+	}
 	ExitState();
 	PlayerCombatState = NewState;
 	EnterState(NewState);
@@ -236,34 +262,25 @@ bool UCombat::CanChangeState(EPlayerCombatState NewState)
 		return false;
 	}
 
-	if (NewState == EPlayerCombatState::EPCS_HitReact)
+	switch (NewState)
 	{
+	case EPlayerCombatState::EPCS_HitReact:
 		return true;
-	}
-	
-
-	switch (PlayerCombatState)
-	{
-		case EPlayerCombatState::EPCS_Unoccupied:
+	case EPlayerCombatState::EPCS_Dodging:
+		return true;
+	case EPlayerCombatState::EPCS_Attacking:
+		if (IsValid(Tianji) && Tianji->GetWeaponState() != EWeaponState::EWS_Unequipped && PlayerCombatState == EPlayerCombatState::EPCS_Unoccupied)
+		{
 			return true;
-
-		case EPlayerCombatState::EPCS_HitReact:
-			if (NewState == EPlayerCombatState::EPCS_Unoccupied)
-			{
-				return true;
-			}
-			else
-			{
-				return false;
-			}
-
-		case EPlayerCombatState::EPCS_Attacking:
-			return true;
-
-		case EPlayerCombatState::EPCS_Dodging:
+		}
+		else
+		{
 			return false;
-		default:
-			return false;
+		}
+	case EPlayerCombatState::EPCS_Unoccupied:
+		return true;
+	default:
+		return false;
 	}
 }
 
@@ -308,6 +325,7 @@ void UCombat::EnterState(EPlayerCombatState NewState)
 	}
 	case(EPlayerCombatState::EPCS_HitReact):
 	{
+		PlayGetHitMontage(Attacker.Get());
 		return;
 	}
 	case(EPlayerCombatState::EPCS_Dodging):
@@ -318,14 +336,4 @@ void UCombat::EnterState(EPlayerCombatState NewState)
 		return;
 	}
 }
-//通用
-void UCombat::PlayMontageSection(UAnimMontage* Montage, const FName& SectionName)
-{
-	if (!IsValid(Tianji) && !IsValid(Tianji->GetMesh())) return;
-	UAnimInstance* AnimInstance = Tianji->GetMesh()->GetAnimInstance();
 
-	if (!IsValid(AnimInstance) || !IsValid(Montage)) return;
-	AnimInstance->Montage_Play(Montage);
-	AnimInstance->Montage_JumpToSection(SectionName, Montage);
-
-}
