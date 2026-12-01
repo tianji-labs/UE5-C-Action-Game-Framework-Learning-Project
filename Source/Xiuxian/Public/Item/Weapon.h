@@ -15,11 +15,8 @@ class XIUXIAN_API AWeapon : public AActor
 	GENERATED_BODY()
 	
 public:	
-
 	AWeapon();
-
-	virtual void Tick(float DeltaTime) override;
-	//
+	//放置武器到插槽并设置拥有者与发起者
 	void Equip(USceneComponent* InParent, FName InSocketName, AActor* NewOwner, APawn* NewInstigator);
 
 	void AttachMeshToSocket(USceneComponent* InParent, const FName& InSocketName);
@@ -27,46 +24,44 @@ public:
 	void SetSphereNocollision();
 
 	void SetWeaponCollisionEnable(const bool& bEnable);
-
 protected:
 
 	virtual void BeginPlay() override;
 
-	UPROPERTY(EditDefaultsOnly)
-	TObjectPtr<UStaticMeshComponent> MeshComponent;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
-	//球体
-	UPROPERTY(EditDefaultsOnly)
-	TObjectPtr<USphereComponent> SphereComponent;
-
-/* 攻击 */
-	//盒组件
-	UPROPERTY(EditAnywhere, Category = "Personal|Weapon")
-	FVector BoxTraceExtent = FVector(5.f);		//盒子半边长
-	UPROPERTY(EditAnywhere, Category = "Personal|Weapon")
-	bool bShowBoxDebug = false;  //是否调试绘制
-	UPROPERTY(EditDefaultsOnly)
-	TObjectPtr<UBoxComponent> BoxComponent;
-
-	//攻击追踪
-	UPROPERTY(VisibleAnywhere)
-	TObjectPtr<USceneComponent> BoxTraceStart;
-	UPROPERTY(VisibleAnywhere)
-	TObjectPtr<USceneComponent> BoxTraceEnd;
-
-	void BoxTrace(FHitResult& HitResult);
-	void ExecuteGetHit(FHitResult& BoxHit);
-
-/* 重叠事件 */
+private:
+	//Sphere重叠调用Tianji的SetOverlappingItem
 	UFUNCTION()
 	virtual void OnSphereBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 	UFUNCTION()
 	virtual void OnSphereEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+	//调用BoxTrace获取命中结果
 	UFUNCTION()
-
 	virtual void OnBoxBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
+	void BoxTrace(FHitResult& HitResult);
+	void ExecuteGetHit(FHitResult& BoxHit);
 
-public:
-	void SetBoxNoCollision();
+	//BoxComp参数默认设置
+	void InitializeBoxComp();
+
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | Mesh")
+	TObjectPtr<UStaticMeshComponent> MeshComponent;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | Sphere")
+	TObjectPtr<USphereComponent> SphereComponent;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | BoxTrace")
+	TObjectPtr<UBoxComponent> BoxComponent;
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | BoxTrace")
+	TObjectPtr<USceneComponent> BoxTraceStart;
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | BoxTrace")
+	TObjectPtr<USceneComponent> BoxTraceEnd;
+	UPROPERTY(EditAnywhere, Category = "Personal | BoxTrace")
+	FVector BoxTraceExtent = FVector(5.f);		//盒子半边长
+	UPROPERTY(EditAnywhere, Category = "Personal | BoxTrace")
+	bool bShowBoxDebug = false;
+
+
 };

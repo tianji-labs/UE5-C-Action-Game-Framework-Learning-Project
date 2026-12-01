@@ -12,10 +12,16 @@ void UPlayerHeathBarWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	PlayerPawn = GetOwningPlayerPawn();
 
-	if (!IsValid(PlayerPawn)) return;
+	if (!PlayerPawn.IsValid())
+	{
+		return;
+	}
 	AttributeComponent = PlayerPawn->FindComponentByClass<UAttributeComponent>();
 
-	if (!AttributeComponent.IsValid()) return;
+	if (!AttributeComponent.IsValid())
+	{
+		return;
+	}
 	AttributeComponent->OnHealthChanged.AddDynamic(this, &UPlayerHeathBarWidget::SetHealthPercent);
 
 	SetHealthPercent(AttributeComponent->GetHealthBarPercent());
@@ -23,12 +29,11 @@ void UPlayerHeathBarWidget::NativeOnInitialized()
 
 void UPlayerHeathBarWidget::NativeDestruct()
 {
-	Super::NativeDestruct();
 	if (!AttributeComponent.IsValid()) return;
 	AttributeComponent->OnHealthChanged.RemoveDynamic(this, &UPlayerHeathBarWidget::SetHealthPercent);
+
+	Super::NativeDestruct();
 }
-
-
 
 void UPlayerHeathBarWidget::SetHealthPercent(float Percent)
 {

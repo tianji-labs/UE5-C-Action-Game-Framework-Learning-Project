@@ -13,7 +13,15 @@ class XIUXIAN_API UMenuWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
-public:
+protected:
+	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
+
+	UFUNCTION()
+	void StartGame();
+	UFUNCTION()
+	void EndGame();
+
 	UPROPERTY(meta = (BindWidget))
 	UButton* Start;
 	UPROPERTY(meta = (BindWidget))
@@ -21,11 +29,6 @@ public:
 	UPROPERTY(meta = (BindWidget))
 	UButton* End;
 
-	virtual void NativeConstruct() override;
 
-	UFUNCTION()
-	void StartGame();
-	UFUNCTION()
-	void EndGame();
 
 };

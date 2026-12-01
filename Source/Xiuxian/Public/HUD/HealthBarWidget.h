@@ -14,20 +14,22 @@ UCLASS()
 class XIUXIAN_API UHealthBarWidget : public UUserWidget
 {
 	GENERATED_BODY()
+public:
+	//接收AttributeComp的广播并绑定设置百分比的回调函数
+	void InitializeEnemy(AEnemy* Enemy);
+
+	UPROPERTY(meta = (Bindwidget))
+	TObjectPtr<UProgressBar> HealthBar;
 
 protected:
 	virtual void NativeOnInitialized() override;
 	virtual void NativeDestruct() override;
-private:
-	TObjectPtr<UEnemyAttributeComponent> EnemyAttributeComponent;
 
+private:
 	UFUNCTION()
 	void HealthChange(float NewHealthPercent);
 
-public:
-	UPROPERTY(meta = (Bindwidget))
-	TObjectPtr<UProgressBar> HealthBar;
+	TWeakObjectPtr<UEnemyAttributeComponent> EnemyAttributeComponent;
 
-	void InitializeEnemy(AEnemy* Enemy);
 	
 };

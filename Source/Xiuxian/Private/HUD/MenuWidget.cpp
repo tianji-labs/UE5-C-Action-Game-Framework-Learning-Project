@@ -2,18 +2,15 @@
 
 
 #include "HUD/MenuWidget.h"
-//按钮
 #include"Components/Button.h"
-//
 #include "Kismet/GameplayStatics.h"
 #include"GameFramework/PlayerController.h"
-//退游戏
 #include "Kismet/KismetSystemLibrary.h"
 
 void UMenuWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
-	//按钮绑函数
+
 	if (IsValid(Start))
 	{
 		Start->OnClicked.AddDynamic(this, &UMenuWidget::StartGame);
@@ -22,7 +19,7 @@ void UMenuWidget::NativeConstruct()
 	{
 		End->OnClicked.AddDynamic(this, &UMenuWidget::EndGame);
 	}
-	//显示鼠标
+	//构造UI时用鼠标控制输入
 	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	if (IsValid(PC))
 	{
@@ -30,6 +27,20 @@ void UMenuWidget::NativeConstruct()
 		FInputModeUIOnly UIMode;
 		PC->SetInputMode(UIMode);
 	}
+}
+
+void UMenuWidget::NativeDestruct()
+{
+	if (IsValid(Start))
+	{
+		Start->OnClicked.RemoveAll(this);
+	}
+	if (IsValid(Start))
+	{
+		End->OnClicked.RemoveAll(this);
+	}
+
+	Super::NativeDestruct();
 }
 
 void UMenuWidget::StartGame()

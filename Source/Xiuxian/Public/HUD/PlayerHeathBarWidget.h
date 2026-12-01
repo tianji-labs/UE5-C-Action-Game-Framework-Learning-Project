@@ -15,24 +15,27 @@ UCLASS()
 class XIUXIAN_API UPlayerHeathBarWidget : public UUserWidget
 {
 	GENERATED_BODY()
+public:
+	UFUNCTION()
+	void SetHealthPercent(float Percent);
 
 protected:
 	virtual void NativeOnInitialized() override;
 	virtual void NativeDestruct() override;
 
 private:
-	TObjectPtr<APawn> PlayerPawn;
-	TWeakObjectPtr<UAttributeComponent> AttributeComponent;
-
-/*ÑªÌõ*/ 
 	UPROPERTY(meta = (Bindwidget))
 	TObjectPtr<UProgressBar> HealthBar;
 
 	UPROPERTY(meta = (Bindwidget))
 	TObjectPtr<UTextBlock> HealthText;
 
-public:
-	UFUNCTION()
-	void SetHealthPercent(float Percent);
+	TWeakObjectPtr<APawn> PlayerPawn;
+	TWeakObjectPtr<UAttributeComponent> AttributeComponent;
+
+
+
+
+
 
 };

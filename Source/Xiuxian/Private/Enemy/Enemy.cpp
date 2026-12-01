@@ -215,7 +215,7 @@ void AEnemy::Die()
 	{
 		return;
 	}
-	DeafaultWeapon->SetBoxNoCollision();
+	DeafaultWeapon->SetWeaponCollisionEnable(false);
 	DeafaultWeapon->SetLifeSpan(DestructionTime);
 }
 
