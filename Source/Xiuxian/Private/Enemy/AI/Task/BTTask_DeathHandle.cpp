@@ -10,6 +10,7 @@
 
 EBTNodeResult::Type UBTTask_DeathHandle::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
+
 	if (!IsValid(OwnerComp.GetAIOwner()))
 	{
 		return EBTNodeResult::Failed;
@@ -21,9 +22,14 @@ EBTNodeResult::Type UBTTask_DeathHandle::ExecuteTask(UBehaviorTreeComponent& Own
 	{
 		return EBTNodeResult::Failed;
 	}
-	AActor* TargetActor = Cast<AActor>(Blackboard->GetValueAsObject(TargetActorKey.SelectedKeyName));
+	UObject* TargetObject = Blackboard->GetValueAsObject(TargetActorKey.SelectedKeyName);
+	AActor* TargetActor = Cast<AActor>(TargetObject);
 
 	//动画结束后完成Task
+	if (!IsValid(TargetActor))
+	{
+		return EBTNodeResult::Failed;
+	}
 	OnDeathMontageEnded.BindUObject(this, &UBTTask_DeathHandle::OnMontageEnd);
 
 	//播放失败返回failed
@@ -38,8 +44,13 @@ EBTNodeResult::Type UBTTask_DeathHandle::ExecuteTask(UBehaviorTreeComponent& Own
 	return EBTNodeResult::InProgress;
 }
 
+//暂时停用，因为目前没有使用的情况，若使用需要加Wait节点防止反复执行死亡任务
 void UBTTask_DeathHandle::OnMontageEnd(UAnimMontage* Montage, bool bInterrupted)
 {
+	if (!BehaviorTreeComp)
+	{
+		return;
+	}
 	FinishLatentTask(*BehaviorTreeComp, bInterrupted ? EBTNodeResult::Failed : EBTNodeResult::Succeeded);
 
 	BehaviorTreeComp = nullptr;

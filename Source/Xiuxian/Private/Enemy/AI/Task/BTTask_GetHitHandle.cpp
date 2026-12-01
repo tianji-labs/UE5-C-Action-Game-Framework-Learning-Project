@@ -41,6 +41,10 @@ EBTNodeResult::Type UBTTask_GetHitHandle::ExecuteTask(UBehaviorTreeComponent& Ow
 
 void UBTTask_GetHitHandle::OnGetHitMontageEnded(UAnimMontage* Montage, bool bInterrupted)
 {
+	if (!BehaviorTreeComp)
+	{
+		return;
+	}
 	FinishLatentTask(*BehaviorTreeComp, bInterrupted ? EBTNodeResult::Failed : EBTNodeResult::Succeeded);
 
 	bool bHasBlackboardComponent = IsValid(BehaviorTreeComp) && IsValid(BehaviorTreeComp->GetBlackboardComponent());

@@ -38,7 +38,10 @@ EBTNodeResult::Type UBTTask_AttackHandle::ExecuteTask(UBehaviorTreeComponent& Ow
 
 void UBTTask_AttackHandle::OnMontageEnded(UAnimMontage* Montage, bool bInterrupted)
 {	
-	if (!IsValid(BehaviorTreeComp)) return;
+	if (!IsValid(BehaviorTreeComp))
+	{
+		return;
+	}
 
 	FinishLatentTask(*BehaviorTreeComp,bInterrupted? EBTNodeResult::Failed: EBTNodeResult::Succeeded);
 

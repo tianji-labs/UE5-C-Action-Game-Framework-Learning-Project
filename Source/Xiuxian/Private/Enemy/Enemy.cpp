@@ -107,7 +107,10 @@ bool AEnemy::PlayAttackMontage(const FOnMontageEnded& EndDelegate)
 
 bool AEnemy::PlayGetHitMontage(AActor* Hitter, const FOnMontageEnded& EndDelegate)
 {
-
+	if (!IsValid(Hitter))
+	{
+		return false;
+	}
 	const double Theta = ObtainAngleForAnim(Hitter);
 
 	FName Section = FName("FromBack");
@@ -151,6 +154,10 @@ bool AEnemy::PlayGetHitMontage(AActor* Hitter, const FOnMontageEnded& EndDelegat
 
 bool AEnemy::PlayDeathMontage(AActor* Hitter, const FOnMontageEnded& EndDelegate)
 {
+	if (!IsValid(Hitter))
+	{
+		return false;
+	}
 	const double Theta = ObtainAngleForAnim(Hitter);
 
 	FName Section = FName("ForBack");
