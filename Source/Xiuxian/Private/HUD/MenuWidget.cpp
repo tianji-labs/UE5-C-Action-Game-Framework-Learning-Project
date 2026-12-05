@@ -7,26 +7,32 @@
 #include"GameFramework/PlayerController.h"
 #include "Kismet/KismetSystemLibrary.h"
 
-void UMenuWidget::NativeConstruct()
-{
-	Super::NativeConstruct();
+#include "Character/MainPlayerController.h"
 
-	if (IsValid(Start))
+void UMenuWidget::NativeOnInitialized()
+{
+	Super::NativeOnInitialized();
+
+	if (!IsValid(Start))
 	{
-		Start->OnClicked.AddDynamic(this, &UMenuWidget::StartGame);
+		return;
 	}
-	if (IsValid(Start))
+	Start->OnClicked.AddDynamic(this, &UMenuWidget::StartGame);
+
+	if (!IsValid(Start))
 	{
-		End->OnClicked.AddDynamic(this, &UMenuWidget::EndGame);
+		return;
 	}
-	//构造UI时用鼠标控制输入
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (IsValid(PC))
+	End->OnClicked.AddDynamic(this, &UMenuWidget::EndGame);
+
+
+	if (!IsValid(Setting))
 	{
-		PC->bShowMouseCursor = true;
-		FInputModeUIOnly UIMode;
-		PC->SetInputMode(UIMode);
+		return;
 	}
+	Setting->OnClicked.AddDynamic(this, &UMenuWidget::SettingGame);
+
+	MainPlayerController = Cast<AMainPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
 }
 
 void UMenuWidget::NativeDestruct()
@@ -35,9 +41,13 @@ void UMenuWidget::NativeDestruct()
 	{
 		Start->OnClicked.RemoveAll(this);
 	}
-	if (IsValid(Start))
+	if (IsValid(End))
 	{
 		End->OnClicked.RemoveAll(this);
+	}
+	if (IsValid(Setting))
+	{
+		Setting->OnClicked.RemoveAll(this);
 	}
 
 	Super::NativeDestruct();
@@ -45,23 +55,31 @@ void UMenuWidget::NativeDestruct()
 
 void UMenuWidget::StartGame()
 {
-	SetVisibility(ESlateVisibility::Hidden);
-
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (IsValid(PC))
+	if (!MainPlayerController.IsValid())
 	{
-		PC->SetPause(false);
-		PC->bShowMouseCursor = false;
-		FInputModeGameOnly GameMode;
-		PC->SetInputMode(GameMode);
+		return;
 	}
+
+	MainPlayerController->SwitchUI(EGameUIPage::None);
 }
 
 void UMenuWidget::EndGame()
 {
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (IsValid(PC))
+	if (!MainPlayerController.IsValid())
 	{
-		UKismetSystemLibrary::QuitGame(GetWorld(), PC, EQuitPreference::Quit, false);
+		return;
 	}
+	UKismetSystemLibrary::QuitGame(GetWorld(), MainPlayerController.Get(), EQuitPreference::Quit, false);
+
 }
+
+void UMenuWidget::SettingGame()
+{
+	if (!MainPlayerController.IsValid())
+	{
+		return;
+	}
+	MainPlayerController->SwitchUI(EGameUIPage::SaveGame);
+}
+
+
