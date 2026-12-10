@@ -73,8 +73,9 @@ void ATianji::BeginPlay()
 	AbilitySystemComponent->AddSpawnedAttribute(AttributeSet);
 	//初始化 GAS 的 ActorInfo
 	AbilitySystemComponent->InitAbilityActorInfo(this, this);
+	//定义GameplayTag
+	AttackingTag = FGameplayTag::RequestGameplayTag(FName("State.Combat.Attacking"));
 
-	TestGAS();
 }
 
 UAbilitySystemComponent* ATianji::GetAbilitySystemComponent() const
@@ -165,12 +166,15 @@ void ATianji::Jump()
 void ATianji::Pickup()
 {
 	AWeapon* OverlappingWeapon = Cast<AWeapon>(OverlappingItem);
+	///////////////////
+	TestApplyDamageEffect();
 
 	if (!IsValid(OverlappingWeapon))
 	{
 		return;
 	}
 	PickupWeapon(OverlappingWeapon);
+
 }
 
 void ATianji::PickupWeapon(AWeapon* Weapon)
@@ -193,6 +197,12 @@ void ATianji::Attack()
 		return;
 	}
 	Combat->ChangeCombatState(EPlayerCombatState::EPCS_Attacking);
+	///////////////////
+	AbilitySystemComponent->AddLooseGameplayTag(AttackingTag, 1.0f);
+	if(AbilitySystemComponent->HasMatchingGameplayTag(AttackingTag))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("GameplayTag: %s is added"), *AttackingTag.ToString());
+	}
 }
 	
 void ATianji::GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter)
@@ -221,21 +231,24 @@ void ATianji::GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter)
 	UGameplayStatics::PlaySoundAtLocation(this, GetHitSound, ImpactPoint);
 }
 
-void ATianji::TestGAS()
+void ATianji::TestApplyDamageEffect()
 {
-	AbilitySystemComponent->SetNumericAttributeBase(
-		AttributeSet->GetHealthAttribute(),
-		150.f
+	if (!IsValid(AbilitySystemComponent)) return;
+
+	if (!TakeDamageEffectClass) return;
+
+	const FGameplayEffectContextHandle EffectContext =
+		AbilitySystemComponent->MakeEffectContext();
+
+	AbilitySystemComponent->ApplyGameplayEffectToSelf(
+		TakeDamageEffectClass->GetDefaultObject<UGameplayEffect>(),
+		1.f,
+		EffectContext
 	);
 
-	UE_LOG(
-		LogTemp,
-		Warning,
-		TEXT("GAS Health: %f / %f"),
-		AttributeSet->GetHealth(),
-		AttributeSet->GetMaxHealth()
-	);
+	UE_LOG(LogTemp, Warning, TEXT("AttributeHealth: %f"), AttributeSet->GetHealth());
 }
+
 
 
 

@@ -8,6 +8,8 @@
 #include "StateType.h"
 #include "Interface/GetHitInterface.h"
 #include "AbilitySystemInterface.h"
+#include "GameplayTagContainer.h"
+#include "GameplayEffect.h"
 
 #include "Tianji.generated.h"
 
@@ -22,6 +24,8 @@ class UAttributeComponent;
 class UEnhancedInputComponent;
 class UAbilitySystemComponent;
 class UTianjiAttributeSet;
+struct FGameplayTag;
+class GameplayEffect;
 
 UCLASS()
 class XIUXIAN_API ATianji : public ACharacter, public IGetHitInterface, public IAbilitySystemInterface
@@ -62,10 +66,10 @@ private:
 	void Attack();
 	//œÏ”¶Œ‰∆˜µƒExecuteGetHit≤¢µ˜”√Combat«–ªª ‹ª˜◊¥Ã¨
 	void GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter);
-	//≤‚ ‘GAS
-	void TestGAS();
+	//≤‚ ‘
+	void TestApplyDamageEffect();
 
-	
+
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Personal | GAS", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
@@ -114,9 +118,9 @@ private:
 	float WalkSpeed = 400.f;
 	UPROPERTY(EditAnywhere, Category = "Personal | Move")
 	float RunSpeed = 600.f;
-
+	UPROPERTY(VisibleAnywhere, Category = "Personal | GAS")
+	FGameplayTag AttackingTag;
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | GAS")
+	TSubclassOf<UGameplayEffect> TakeDamageEffectClass;
 	EWeaponState WeaponState = EWeaponState::EWS_Unequipped;
-
-	
-
 };

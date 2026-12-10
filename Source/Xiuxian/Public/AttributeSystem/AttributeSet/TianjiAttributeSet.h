@@ -21,14 +21,13 @@ class XIUXIAN_API UTianjiAttributeSet : public UAttributeSet
 public:
 	UTianjiAttributeSet();
 
-	// 当前生命值
 	UPROPERTY(BlueprintReadOnly, Category = "GAS|Attributes")
 	FGameplayAttributeData Health;
-	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, Health)
 
-	// 最大生命值
 	UPROPERTY(BlueprintReadOnly, Category = "GAS|Attributes")
 	FGameplayAttributeData MaxHealth;
+
+	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, Health)
 	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, MaxHealth)
 
 protected:
