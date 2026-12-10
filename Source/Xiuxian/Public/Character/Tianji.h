@@ -7,6 +7,7 @@
 
 #include "StateType.h"
 #include "Interface/GetHitInterface.h"
+#include "AbilitySystemInterface.h"
 
 #include "Tianji.generated.h"
 
@@ -19,15 +20,18 @@ class AWeapon;
 class UCombat;
 class UAttributeComponent;
 class UEnhancedInputComponent;
-
+class UAbilitySystemComponent;
+class UTianjiAttributeSet;
 
 UCLASS()
-class XIUXIAN_API ATianji : public ACharacter, public IGetHitInterface
+class XIUXIAN_API ATianji : public ACharacter, public IGetHitInterface, public IAbilitySystemInterface
 {
 	GENERATED_BODY()
 
 public:
 	ATianji();
+
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
@@ -58,8 +62,16 @@ private:
 	void Attack();
 	//响应武器的ExecuteGetHit并调用Combat切换受击状态
 	void GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter);
+	//测试GAS
+	void TestGAS();
 
 	
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Personal | GAS", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Personal | GAS", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UTianjiAttributeSet> AttributeSet;
 
 	UPROPERTY(EditAnywhere, Category = "Personal | MovementComponent")
 	TObjectPtr<UCharacterMovementComponent> MovementComponent;

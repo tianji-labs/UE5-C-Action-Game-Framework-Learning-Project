@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "Interface/GetHitInterface.h"
 #include"Character/StateType.h"
+#include "AbilitySystemInterface.h"
 #include "Enemy.generated.h"
 
 class UAnimMontage;
@@ -17,15 +18,18 @@ class USphereComponent;
 class AWeapon;
 class UBlackboardComponent;
 class UHealthBarWidgetComponent;
-
+class UAbilitySystemComponent;
+class UTianjiAttributeSet;
 
 UCLASS()
-class XIUXIAN_API AEnemy : public ACharacter , public IGetHitInterface
+class XIUXIAN_API AEnemy : public ACharacter , public IGetHitInterface, public IAbilitySystemInterface
 {
 	GENERATED_BODY()
 
 public:
 	AEnemy();
+
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	//播放动画同时给该montage绑定传入的结束委托,播放失败返回false
 	bool PlayAttackMontage(const FOnMontageEnded& EndDelegate);
 	bool PlayGetHitMontage(AActor* Hitter,const FOnMontageEnded& EndDelegate);
@@ -42,6 +46,7 @@ public:
 	FORCEINLINE AWeapon* GetDeafaultWeapon() const { return DeafaultWeapon; }
 protected:
 	virtual void BeginPlay() override;
+
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
@@ -61,6 +66,13 @@ private:
 	bool PlaySectionMontage(FName Section, UAnimMontage* Montage);
 	//获取袭击者与自身的角度
 	double ObtainAngleForAnim(AActor* Hitter);
+
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Personal | GAS", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Personal | GAS", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UTianjiAttributeSet> AttributeSet;
 
 	UPROPERTY(VisibleAnywhere, Category = "Personal | Controller")
 	TObjectPtr<AAIController> AIController;

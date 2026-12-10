@@ -9,7 +9,9 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Kismet/GameplayStatics.h"
+#include "AbilitySystemComponent.h"
 
+#include "AttributeSystem/AttributeSet/TianjiAttributeSet.h"
 #include "Item/Weapon.h"
 #include "Component/Combat.h"
 #include "Component/AttributeComponent.h"
@@ -36,6 +38,10 @@ ATianji::ATianji()
 	Combat = CreateDefaultSubobject<UCombat>(TEXT("Combat"));
 
 	AttributeComponent = CreateDefaultSubobject<UAttributeComponent>(TEXT("AttributeComponent"));
+
+	AbilitySystemComponent =CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
+
+	AttributeSet =CreateDefaultSubobject<UTianjiAttributeSet>(TEXT("AttributeSet"));
 }
 
 void ATianji::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -62,6 +68,18 @@ void ATianji::BeginPlay()
 	Super::BeginPlay();
 
 	MovementComponent = GetCharacterMovement();
+
+	//把AttributeSet 注册到 ASC 中
+	AbilitySystemComponent->AddSpawnedAttribute(AttributeSet);
+	//初始化 GAS 的 ActorInfo
+	AbilitySystemComponent->InitAbilityActorInfo(this, this);
+
+	TestGAS();
+}
+
+UAbilitySystemComponent* ATianji::GetAbilitySystemComponent() const
+{
+	return AbilitySystemComponent;
 }
 
 void ATianji::Look(const FInputActionValue& Value)
@@ -201,6 +219,22 @@ void ATianji::GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter)
 	}
 	//播放受击音效
 	UGameplayStatics::PlaySoundAtLocation(this, GetHitSound, ImpactPoint);
+}
+
+void ATianji::TestGAS()
+{
+	AbilitySystemComponent->SetNumericAttributeBase(
+		AttributeSet->GetHealthAttribute(),
+		150.f
+	);
+
+	UE_LOG(
+		LogTemp,
+		Warning,
+		TEXT("GAS Health: %f / %f"),
+		AttributeSet->GetHealth(),
+		AttributeSet->GetMaxHealth()
+	);
 }
 
 

@@ -10,7 +10,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Animation/AnimInstance.h"
+#include "AbilitySystemComponent.h"
 
+#include "AttributeSystem/AttributeSet/TianjiAttributeSet.h"
 #include"Component/EnemyAttributeComponent.h"
 #include"Component/EnemyAIController.h"
 #include "Component/HealthBarWidgetComponent.h"
@@ -44,6 +46,10 @@ AEnemy::AEnemy()
 	AttackRangeSphere->InitSphereRadius(AttackRadius);
 
 	HealthBarWidgetComponent = CreateDefaultSubobject<UHealthBarWidgetComponent>(TEXT("HealthBarWidgetComponent"));
+
+	AbilitySystemComponent = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
+
+	AttributeSet = CreateDefaultSubobject<UTianjiAttributeSet>(TEXT("AttributeSet"));
 }
 
 void AEnemy::BeginPlay()
@@ -67,6 +73,10 @@ void AEnemy::BeginPlay()
 	}
 	AttackRangeSphere->OnComponentBeginOverlap.AddUniqueDynamic(this, &AEnemy::AttackRangeBeginOverlap);
 	AttackRangeSphere->OnComponentEndOverlap.AddUniqueDynamic(this, &AEnemy::AttackRangeEndOverlap);
+
+	AbilitySystemComponent->AddSpawnedAttribute(AttributeSet);
+
+	AbilitySystemComponent->InitAbilityActorInfo(this, this);
 }
 
 void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -83,6 +93,12 @@ void AEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	Super::EndPlay(EndPlayReason);
 }
+
+UAbilitySystemComponent* AEnemy::GetAbilitySystemComponent() const
+{
+	return AbilitySystemComponent;
+}
+
 
 bool AEnemy::PlayAttackMontage(const FOnMontageEnded& EndDelegate)
 {
