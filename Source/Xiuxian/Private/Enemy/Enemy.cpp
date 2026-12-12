@@ -12,7 +12,7 @@
 #include "Animation/AnimInstance.h"
 #include "AbilitySystemComponent.h"
 
-#include "AttributeSystem/AttributeSet/TianjiAttributeSet.h"
+#include "GAS/AttributeSets/TianjiAttributeSet.h"
 #include"Component/EnemyAttributeComponent.h"
 #include"Component/EnemyAIController.h"
 #include "Component/HealthBarWidgetComponent.h"

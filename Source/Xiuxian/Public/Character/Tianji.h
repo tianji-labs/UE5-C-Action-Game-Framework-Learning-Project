@@ -9,7 +9,6 @@
 #include "Interface/GetHitInterface.h"
 #include "AbilitySystemInterface.h"
 #include "GameplayTagContainer.h"
-#include "GameplayEffect.h"
 
 #include "Tianji.generated.h"
 
@@ -25,7 +24,7 @@ class UEnhancedInputComponent;
 class UAbilitySystemComponent;
 class UTianjiAttributeSet;
 struct FGameplayTag;
-class GameplayEffect;
+class UGameplayEffect;
 
 UCLASS()
 class XIUXIAN_API ATianji : public ACharacter, public IGetHitInterface, public IAbilitySystemInterface
@@ -73,9 +72,13 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Personal | GAS", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
-
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Personal | GAS", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UTianjiAttributeSet> AttributeSet;
+
+	UPROPERTY(VisibleAnywhere, Category = "Personal | GAS")
+	FGameplayTag AttackingTag;
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | GAS")
+	TSubclassOf<UGameplayEffect> TakeDamageEffectClass;
 
 	UPROPERTY(EditAnywhere, Category = "Personal | MovementComponent")
 	TObjectPtr<UCharacterMovementComponent> MovementComponent;
@@ -118,9 +121,6 @@ private:
 	float WalkSpeed = 400.f;
 	UPROPERTY(EditAnywhere, Category = "Personal | Move")
 	float RunSpeed = 600.f;
-	UPROPERTY(VisibleAnywhere, Category = "Personal | GAS")
-	FGameplayTag AttackingTag;
-	UPROPERTY(EditDefaultsOnly, Category = "Personal | GAS")
-	TSubclassOf<UGameplayEffect> TakeDamageEffectClass;
+
 	EWeaponState WeaponState = EWeaponState::EWS_Unequipped;
 };

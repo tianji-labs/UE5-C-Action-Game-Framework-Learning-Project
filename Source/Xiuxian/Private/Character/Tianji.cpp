@@ -10,8 +10,9 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "Kismet/GameplayStatics.h"
 #include "AbilitySystemComponent.h"
+#include "GameplayEffect.h"
 
-#include "AttributeSystem/AttributeSet/TianjiAttributeSet.h"
+#include "GAS/AttributeSets/TianjiAttributeSet.h"
 #include "Item/Weapon.h"
 #include "Component/Combat.h"
 #include "Component/AttributeComponent.h"
@@ -233,18 +234,22 @@ void ATianji::GetHit_Implementation(const FVector& ImpactPoint, AActor* Hitter)
 
 void ATianji::TestApplyDamageEffect()
 {
-	if (!IsValid(AbilitySystemComponent)) return;
+	if (!IsValid(AbilitySystemComponent))
+	{
+		return;
+	}
 
-	if (!TakeDamageEffectClass) return;
+	if(!TakeDamageEffectClass)
+	{
+		return;
+	}
+
+	UGameplayEffect* DamageEffect = TakeDamageEffectClass->GetDefaultObject<UGameplayEffect>();
 
 	const FGameplayEffectContextHandle EffectContext =
 		AbilitySystemComponent->MakeEffectContext();
 
-	AbilitySystemComponent->ApplyGameplayEffectToSelf(
-		TakeDamageEffectClass->GetDefaultObject<UGameplayEffect>(),
-		1.f,
-		EffectContext
-	);
+	AbilitySystemComponent->ApplyGameplayEffectToSelf(DamageEffect,1.f,EffectContext);
 
 	UE_LOG(LogTemp, Warning, TEXT("AttributeHealth: %f"), AttributeSet->GetHealth());
 }

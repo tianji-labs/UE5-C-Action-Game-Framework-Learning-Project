@@ -21,14 +21,22 @@ class XIUXIAN_API UTianjiAttributeSet : public UAttributeSet
 public:
 	UTianjiAttributeSet();
 
-	UPROPERTY(BlueprintReadOnly, Category = "GAS|Attributes")
-	FGameplayAttributeData Health;
-
-	UPROPERTY(BlueprintReadOnly, Category = "GAS|Attributes")
-	FGameplayAttributeData MaxHealth;
-
 	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, Health)
 	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, MaxHealth)
+	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, AttackPower)
+	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, Defense)
+
+	UPROPERTY(VisibleAnywhere, Category = "GAS|Attributes")
+	FGameplayAttributeData Health;
+
+	UPROPERTY(VisibleAnywhere, Category = "GAS|Attributes")
+	FGameplayAttributeData MaxHealth;
+
+	UPROPERTY(VisibleAnywhere, Category = "GAS|Attributes")
+	FGameplayAttributeData AttackPower;
+
+	UPROPERTY(VisibleAnywhere, Category = "GAS|Attributes")
+	FGameplayAttributeData Defense;
 
 protected:
 	//限制属性最终当前值的变化
@@ -36,6 +44,14 @@ protected:
 	//限制属性基础值的变化
 	virtual void PreAttributeBaseChange(const FGameplayAttribute& Attribute,float& NewValue) const override;
 
+	virtual bool PreGameplayEffectExecute(FGameplayEffectModCallbackData& Data) override;
+
+	virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data) override;
+
 private:
 	void ClampAttribute(const FGameplayAttribute& Attribute,float& NewValue) const;
+
+
+
+
 };
