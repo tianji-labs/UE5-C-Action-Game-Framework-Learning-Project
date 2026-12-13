@@ -21,11 +21,6 @@ class XIUXIAN_API UTianjiAttributeSet : public UAttributeSet
 public:
 	UTianjiAttributeSet();
 
-	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, Health)
-	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, MaxHealth)
-	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, AttackPower)
-	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, Defense)
-
 	UPROPERTY(VisibleAnywhere, Category = "GAS|Attributes")
 	FGameplayAttributeData Health;
 
@@ -37,6 +32,11 @@ public:
 
 	UPROPERTY(VisibleAnywhere, Category = "GAS|Attributes")
 	FGameplayAttributeData Defense;
+
+	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, Health)
+	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, MaxHealth)
+	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, AttackPower)
+	ATTRIBUTE_ACCESSORS(UTianjiAttributeSet, Defense)
 
 protected:
 	//限制属性最终当前值的变化

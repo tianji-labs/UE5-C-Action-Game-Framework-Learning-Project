@@ -9,10 +9,9 @@
 
 struct FDamageStatics
 {
-	//声明属性捕获定义相当于FGameplayEffectAttributeCaptureDefinition AttackPowerDef;
     DECLARE_ATTRIBUTE_CAPTUREDEF(AttackPower);
     DECLARE_ATTRIBUTE_CAPTUREDEF(Defense);
-    //定义具体捕获的属性，最后一个参数为Snapshot：属性捕获时，是记录当时的数值，还是在后续执行计算时重新评估数值。
+
     FDamageStatics()
     {
         DEFINE_ATTRIBUTE_CAPTUREDEF(
@@ -33,16 +32,13 @@ struct FDamageStatics
 
 static const FDamageStatics& DamageStatics()
 {
-    //它是这个函数中的一个静态局部变量，整个程序运行期间只有这一份对象，后续调用会继续使用它之前的状态。
     static FDamageStatics Statics;
     return Statics;
 }
 
 UDamageExecution::UDamageExecution()
 {
-    //Def描述应该如何从 ASC 捕获 AttackPower 的定义对象
     //RelevantAttributesToCapture 是 UGameplayEffectExecutionCalculation 提供的成员容器。注册当前 ExecutionCalculation 需要捕获的属性。
-    //这个 ExecutionCalculation 需要这些属性，请在 GE Spec 中准备对应的属性捕获数据。
     RelevantAttributesToCapture.Add(DamageStatics().AttackPowerDef);
 
     RelevantAttributesToCapture.Add(DamageStatics().DefenseDef);

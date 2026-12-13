@@ -40,6 +40,7 @@ ATianji::ATianji()
 
 	AttributeComponent = CreateDefaultSubobject<UAttributeComponent>(TEXT("AttributeComponent"));
 
+
 	AbilitySystemComponent =CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
 
 	AttributeSet =CreateDefaultSubobject<UTianjiAttributeSet>(TEXT("AttributeSet"));
@@ -70,10 +71,24 @@ void ATianji::BeginPlay()
 
 	MovementComponent = GetCharacterMovement();
 
+	if(!IsValid(AbilitySystemComponent))
+	{
+		return;
+	}
 	//把AttributeSet 注册到 ASC 中
 	AbilitySystemComponent->AddSpawnedAttribute(AttributeSet);
 	//初始化 GAS 的 ActorInfo
 	AbilitySystemComponent->InitAbilityActorInfo(this, this);
+	if(!IsValid(BasicAttackAbilityClass))
+	{
+		return;
+	}
+	//授予ASC基础攻击的能力
+	FGameplayAbilitySpec AbilitySpec (BasicAttackAbilityClass,1);
+
+	BasicAttackAbilityHandle = AbilitySystemComponent->GiveAbility(AbilitySpec);
+
+
 	//定义GameplayTag
 	AttackingTag = FGameplayTag::RequestGameplayTag(FName("State.Combat.Attacking"));
 
@@ -166,9 +181,17 @@ void ATianji::Jump()
 
 void ATianji::Pickup()
 {
-	AWeapon* OverlappingWeapon = Cast<AWeapon>(OverlappingItem);
 	///////////////////
 	TestApplyDamageEffect();
+
+	if (AbilitySystemComponent)
+	{
+		AbilitySystemComponent->TryActivateAbility(
+			BasicAttackAbilityHandle
+		);
+	}
+
+	AWeapon* OverlappingWeapon = Cast<AWeapon>(OverlappingItem);
 
 	if (!IsValid(OverlappingWeapon))
 	{
@@ -193,6 +216,7 @@ void ATianji::PickupWeapon(AWeapon* Weapon)
 
 void ATianji::Attack()
 {
+
 	if (!IsValid(Combat))
 	{
 		return;
@@ -246,8 +270,7 @@ void ATianji::TestApplyDamageEffect()
 
 	UGameplayEffect* DamageEffect = TakeDamageEffectClass->GetDefaultObject<UGameplayEffect>();
 
-	const FGameplayEffectContextHandle EffectContext =
-		AbilitySystemComponent->MakeEffectContext();
+	const FGameplayEffectContextHandle EffectContext = AbilitySystemComponent->MakeEffectContext();
 
 	AbilitySystemComponent->ApplyGameplayEffectToSelf(DamageEffect,1.f,EffectContext);
 

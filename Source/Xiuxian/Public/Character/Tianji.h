@@ -9,6 +9,7 @@
 #include "Interface/GetHitInterface.h"
 #include "AbilitySystemInterface.h"
 #include "GameplayTagContainer.h"
+#include "GAS/Abilities/BasicAttackAbility.h"
 
 #include "Tianji.generated.h"
 
@@ -25,6 +26,7 @@ class UAbilitySystemComponent;
 class UTianjiAttributeSet;
 struct FGameplayTag;
 class UGameplayEffect;
+class UGameplayAbility;
 
 UCLASS()
 class XIUXIAN_API ATianji : public ACharacter, public IGetHitInterface, public IAbilitySystemInterface
@@ -79,6 +81,11 @@ private:
 	FGameplayTag AttackingTag;
 	UPROPERTY(EditDefaultsOnly, Category = "Personal | GAS")
 	TSubclassOf<UGameplayEffect> TakeDamageEffectClass;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Personal | GAS| Abilities")
+	TSubclassOf<UGameplayAbility> BasicAttackAbilityClass;
+
+	FGameplayAbilitySpecHandle BasicAttackAbilityHandle;
 
 	UPROPERTY(EditAnywhere, Category = "Personal | MovementComponent")
 	TObjectPtr<UCharacterMovementComponent> MovementComponent;
